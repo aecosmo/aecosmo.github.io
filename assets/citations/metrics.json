@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-16",
+  "papers": 17,
+  "first_author_papers": 6,
+  "second_author_papers": 4,
+  "single_author_papers": 1,
+  "citations": 170,
+  "self_citations": 57,
+  "citations_without_self": 113,
+  "h_index": 8,
+  "h_index_without_self": 6,
+  "i10_index": 8,
+  "plots_include_self_citations": true,
+  "citations_per_year": {
+    "2022": 0,
+    "2023": 3,
+    "2024": 12,
+    "2025": 41,
+    "2026": 114
+  },
+  "h_index_by_year": {
+    "2022": 0,
+    "2023": 1,
+    "2024": 3,
+    "2025": 5,
+    "2026": 8
+  },
+  "i10_index_by_year": {
+    "2022": 0,
+    "2023": 0,
+    "2024": 0,
+    "2025": 1,
+    "2026": 8
+  }
+}
