@@ -8,8 +8,8 @@
   <title>Dr. Khandakar Md Asif Elahi · 21-cm cosmology</title>
   <link rel="preload" href="assets/bitter-500-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/dm-serif-text-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=8"><!-- raise the number whenever styles.css changes -->
-  <script src="site.js?v=2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=9"><!-- raise the number whenever styles.css changes -->
+  <script src="site.js?v=3" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -72,43 +72,28 @@
 
     <section class="section wrap" id="research" aria-labelledby="research-heading">
       <h2 id="research-heading">Research</h2>
-      <div class="research-lead">
-        <div class="research-copy">
-          <h3>A deeper map of the low-frequency sky</h3>
-          <p>A radio source that is missing from a calibration model can contaminate a 21-cm measurement. My collaborators and I used 20 hours of uGMRT observations to catalogue 640 sources in GLEAM 02H, a field used to calibrate the Hydrogen Epoch of Reionization Array (HERA).</p>
-          <p>Each dot on the map marks a source. Select the catalogue below to look up its position and flux density, or explore the code we used to build the catalogue.</p>
-          <div class="link-row">
-            <a class="text-link" href="https://cdsarc.cds.unistra.fr/viz-bin/cat/J/MNRAS/544/321">VizieR catalogue <span class="arrow" aria-hidden="true"></span></a>
-            <a class="text-link" href="https://github.com/aecosmo/RADIOcat">RADIOcat code <span class="arrow" aria-hidden="true"></span></a>
-          </div>
-        </div>
-        <figure class="catalogue-figure">
-          <img src="assets/gleam-02h-catalogue.png" width="1080" height="864" loading="lazy" alt="Sky positions of 640 radio sources around right ascension 30 degrees and declination minus 31 degrees. Larger dots show brighter sources.">
-          <figcaption><span>GLEAM 02H at 147.4 MHz</span><span>Dot size indicates integrated flux density.</span></figcaption>
-        </figure>
-      </div>
       <article class="research-lead" id="mwa" aria-labelledby="mwa-heading">
+        <div class="research-copy">
+          <p class="observations">MWA · <i>z</i> = 8.2</p>
+          <h3 id="mwa-heading">The Epoch of Reionization</h3>
+          <p>How patchy was the hydrogen gas as the first galaxies ionized their surroundings? In <a href="https://doi.org/10.1093/mnras/stag801">Sarkar, Elahi et al. (2026)</a>, we analysed about 50 hours of public MWA drift scans. By combining measurements from 23 pointing centres, we set what was then the tightest MWA upper limit at this redshift.</p>
+          <p class="mwa-limit">Our 2σ limit on the 21&#8209;cm power spectrum was <b>Δ²(<i>k</i>) &lt; (98.67 mK)²</b> at <i>k</i>&nbsp;=&nbsp;0.156&nbsp;Mpc⁻¹.</p>
+          <p>A key part of the pipeline I developed was <strong>Smooth Component Filtering (SCF)</strong>. I introduced this method in <a href="https://doi.org/10.1093/mnras/staf896">Elahi et al. (2025, <i>MNRAS</i>)</a> to suppress bright foregrounds that vary smoothly with frequency. We also used SCF to constrain the <a href="https://doi.org/10.3847/1538-4357/ae66f4">21&#8209;cm bispectrum</a>.</p>
+        </div>
         <figure class="mwa-figure">
           <img src="assets/mwa-outlier.webp" width="980" height="1030" loading="lazy" alt="Crossed antennas on MWA tile 107 beneath the Milky Way in the Australian outback.">
           <figcaption>Tile 107, Murchison Widefield Array · Western Australia</figcaption>
         </figure>
-        <div class="research-copy">
-          <h3 id="mwa-heading">Hydrogen during reionization</h3>
-          <p>At redshift <i>z</i> = 8.2, the first galaxies were ionizing the hydrogen around them. I developed a pipeline to analyse publicly available MWA drift scans.</p>
-          <p>My collaborators and I used a foreground filter I developed to set upper limits on the 21&#8209;cm power spectrum and bispectrum.</p>
-          <div class="link-row">
-            <a class="text-link" href="https://doi.org/10.1093/mnras/stag801">Power spectrum <span class="arrow" aria-hidden="true"></span></a>
-            <a class="text-link" href="https://doi.org/10.3847/1538-4357/ae66f4">Bispectrum <span class="arrow" aria-hidden="true"></span></a>
-          </div>
-        </div>
       </article>
 
       <article id="intensity-mapping" aria-labelledby="mapping-title">
         <div class="research-lead">
           <div class="research-copy">
-            <h3 id="mapping-title">Intensity mapping after reionization</h3>
-            <p>How can we trace hydrogen in galaxies too faint to see individually? Intensity mapping measures their combined 21&#8209;cm emission in each patch of sky. Tuning to different frequencies lets us look at different distances.</p>
-            <p>At redshift <i>z</i> = 2.28, the signal reaches us at about 433&nbsp;MHz. My collaborators and I analysed uGMRT data from 394 to 494&nbsp;MHz (<i>z</i> ≈ 1.9–2.6). We modelled how the telescope’s response changes with frequency to set upper limits on the 21&#8209;cm power spectrum.</p>
+            <p class="observations">uGMRT · <i>z</i> ≈ 1.9–2.6</p>
+            <h3 id="mapping-title">21&#8209;cm intensity mapping after reionization</h3>
+            <p>A galaxy survey can only catalogue sources bright enough to pass its detection threshold. Intensity mapping adds up the 21&#8209;cm emission from all the neutral hydrogen in each cell, including gas in galaxies too faint to detect individually.</p>
+            <p>Within the telescope’s resolution, I choose a cell size that matches the structures I want to study. The angular size of a sky patch sets the cell’s width, and the frequency interval sets its depth.</p>
+            <p>At <i>z</i> = 2.28, the 21&#8209;cm signal reaches us at about 433&nbsp;MHz. My collaborators and I used uGMRT observations from 394 to 494&nbsp;MHz to set upper limits on the power spectrum.</p>
             <div class="link-row">
               <a class="text-link" href="https://doi.org/10.1093/mnras/stae740">Wide-band analysis <span class="arrow" aria-hidden="true"></span></a>
               <a class="text-link" href="https://github.com/aecosmo/TGE">TGE code <span class="arrow" aria-hidden="true"></span></a>
@@ -121,30 +106,33 @@
         </div>
 
         <div class="mapping-plots">
-          <figure id="beam-demo" hidden>
+          <figure id="mapping-demo" hidden>
             <figcaption>
-              <strong>From galaxies to a 21&#8209;cm map</strong>
-              Widen the telescope beam to see how nearby galaxies blend together in this simulated patch of sky.
+              <strong>What does a galaxy survey miss?</strong>
+              Both views show the same simulated slice, 120 comoving Mpc across. Set the flux limit relative to the brightest galaxy. Gold marks the brightest map cells at each scale.
             </figcaption>
-            <div class="sky-pair" role="img" aria-label="The same simulated galaxies appear as individual points on the left and as patches of combined 21-cm brightness on the right.">
-              <div>Galaxies<canvas width="480" height="480" aria-hidden="true"></canvas></div>
-              <div>21-cm brightness<canvas width="240" height="240" aria-hidden="true"></canvas></div>
+            <div class="sky-pair" role="img" aria-label="Only galaxies meeting the survey flux limit appear on the left. The 21-cm map on the right includes all galaxies. Gold marks the brightest cells at each scale.">
+              <div>Galaxy survey<canvas width="480" height="480" aria-hidden="true"></canvas></div>
+              <div>21-cm intensity map<canvas width="240" height="240" aria-hidden="true"></canvas></div>
             </div>
-            <label class="beam-scale">
-              <span>Narrow beam</span>
-              <input type="range" aria-label="Simulated telescope beam width" min="2" max="24" step="1" value="11">
-              <span>Wide beam</span>
-            </label>
-            <p class="plot-note">Gold shows the brightest regions at each beam width.</p>
+            <div class="map-controls">
+              <label for="flux-limit">Survey flux limit</label>
+              <input id="flux-limit" type="range" min="0" max="100" value="50">
+              <span id="flux-value" aria-hidden="true"></span>
+              <label for="cell-size">Map cell size</label>
+              <input id="cell-size" type="range" min="0" max="10" value="5">
+              <span id="cell-value" aria-hidden="true"></span>
+            </div>
+            <p class="plot-note" aria-live="polite" aria-atomic="true"></p>
           </figure>
 
           <figure id="power-limits">
             <figcaption>
               <strong>How strong is the 21&#8209;cm signal?</strong>
-              The power spectrum measures how much the brightness varies at different scales. Smaller <i>k</i> means larger structures.
+              The power spectrum measures how much the brightness varies on different scales. Smaller wavenumbers (<i>k</i>) correspond to larger structures. The arrows show our uGMRT upper limits.
             </figcaption>
             <div class="limit-chart" aria-hidden="true" hidden></div>
-            <p class="limit-summary">Our tightest 2σ limit was <b>Δ²(<i>k</i>) &lt; (4.68 mK)²</b> at <i>k</i>&nbsp;=&nbsp;0.219&nbsp;Mpc⁻¹.</p>
+            <p class="limit-summary">Our tightest 2σ limit was <b>Δ²(<i>k</i>) &lt; (4.68 mK)²</b> at <i>k</i>&nbsp;=&nbsp;0.219&nbsp;Mpc⁻¹, a comoving scale of 28.7&nbsp;Mpc.</p>
             <details>
               <summary>View all seven upper limits</summary>
               <table>
@@ -163,6 +151,23 @@
             </details>
           </figure>
         </div>
+      </article>
+
+      <article class="research-lead" id="sky-model" aria-labelledby="sky-model-title">
+        <div class="research-copy">
+          <p class="observations">uGMRT · 147.4 MHz</p>
+          <h3 id="sky-model-title">A source catalogue and sky model for GLEAM 02H</h3>
+          <p>To calibrate a radio telescope, we need a model of the sky it sees. Leaving out even one bright source can contaminate a measurement of the much fainter 21&#8209;cm signal.</p>
+          <p>My collaborators and I used 20 hours of uGMRT observations to catalogue 640 radio sources in GLEAM 02H, a calibration field for the Hydrogen Epoch of Reionization Array (HERA). Their positions and flux densities help us build a more complete sky model.</p>
+          <div class="link-row">
+            <a class="text-link" href="https://cdsarc.cds.unistra.fr/viz-bin/cat/J/MNRAS/544/321">VizieR catalogue <span class="arrow" aria-hidden="true"></span></a>
+            <a class="text-link" href="https://github.com/aecosmo/RADIOcat">RADIOcat code <span class="arrow" aria-hidden="true"></span></a>
+          </div>
+        </div>
+        <figure class="catalogue-figure">
+          <img src="assets/gleam-02h-catalogue.png" width="1080" height="864" loading="lazy" alt="Sky positions of 640 radio sources around right ascension 30 degrees and declination minus 31 degrees. Larger dots show brighter sources.">
+          <figcaption><span>GLEAM 02H at 147.4 MHz</span><span>Dot size indicates integrated flux density.</span></figcaption>
+        </figure>
       </article>
     </section>
 

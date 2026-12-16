@@ -123,13 +123,19 @@ async function loadMetrics() {
 // A failed snapshot request must not hide the selected papers or navigation.
 loadMetrics().catch(error => console.warn("ADS metrics unavailable", error));
 
-// A synthetic frequency slice. Both panels use the same galaxy positions
-// and fluxes. The right panel sums their responses to a Gaussian beam.
-function showBeamDemo(figure) {
+// A simulated frequency slice. The survey selects individual sources by
+// flux. The intensity map bins the entire population on a user-chosen scale.
+function showMappingDemo(figure) {
   const [sky, map] = figure.querySelectorAll("canvas");
   const dots = sky.getContext("2d"), field = map.getContext("2d");
   if (!dots || !field) return;
-  const size = map.width, slider = figure.querySelector("input");
+  const size = map.width;
+  const threshold = figure.querySelector("#flux-limit");
+  const scale = figure.querySelector("#cell-size");
+  const widthMpc = 120;
+  // Each cell size tiles the simulated field and spans a whole number of pixels.
+  const cellsMpc = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20];
+  scale.max = cellsMpc.length - 1;
   let seed = 4328;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -154,52 +160,63 @@ function showBeamDemo(figure) {
     y = Math.floor(y * size);
     if (x < 0 || x >= size || y < 0 || y >= size) continue;
     galaxies.push({ x, y, flux });
-    dots.fillStyle = flux > .82 ? "#ffd198" : "#c0eef1";
-    dots.globalAlpha = .4 + .52 * flux;
-    dots.beginPath();
-    dots.arc(x + .5, y + .5, .6 + 1.05 * flux, 0, 2 * Math.PI);
-    dots.fill();
   }
-  const image = field.createImageData(size, size);
-  const power = new Float32Array(size * size);
-  const colors = [[16,40,54], [25,76,106], [28,137,150], [115,203,188], [255,209,127], [255,244,195]];
-  function draw() {
-    // The slider specifies FWHM as a percentage of this illustrative field.
-    const width = slider.valueAsNumber;
-    slider.setAttribute("aria-valuetext", width + "% of the field width");
-    const sigma = width * size / 100 / Math.sqrt(8 * Math.log(2));
-    const r = Math.ceil(3.5 * sigma);
-    const kernel = Float32Array.from({ length: r + 1 }, (_, i) => Math.exp(-.5 * (i / sigma) ** 2));
-    power.fill(0);
-    let peak = 0;
+  const brightest = Math.max(...galaxies.map(g => g.flux));
+  const total = galaxies.reduce((sum, g) => sum + g.flux, 0);
+
+  function drawSurvey() {
+    const limit = threshold.valueAsNumber;
+    const cutoff = brightest * (limit / 100);
+    threshold.setAttribute("aria-valuetext", limit + "% of the brightest galaxy’s flux");
+    figure.querySelector("#flux-value").textContent = limit + "%";
+    dots.clearRect(0, 0, size, size);
+    let detected = 0, missedFlux = 0;
     for (const { x, y, flux } of galaxies) {
-      const x1 = Math.max(0, x - r), x2 = Math.min(size - 1, x + r);
-      for (let j = Math.max(0, y - r); j <= Math.min(size - 1, y + r); j++) {
-        const weight = flux * kernel[Math.abs(j - y)];
-        for (let i = x1; i <= x2; i++) {
-          const pos = j * size + i;
-          power[pos] += weight * kernel[Math.abs(i - x)];
-          if (power[pos] > peak) peak = power[pos];
-        }
+      if (flux < cutoff) {
+        missedFlux += flux;
+        continue;
       }
+      detected++;
+      dots.fillStyle = flux > .82 ? "#ffd198" : "#c0eef1";
+      dots.globalAlpha = .4 + .52 * flux;
+      dots.beginPath();
+      dots.arc(x + .5, y + .5, .6 + 1.05 * flux, 0, 2 * Math.PI);
+      dots.fill();
     }
-    // Relative brightness, normalized separately at each resolution.
-    for (let i = 0; i < power.length; i++) {
-      const c = Math.sqrt(power[i] / peak) * (colors.length - 1);
-      const lo = Math.min(Math.floor(c), colors.length - 2);
-      for (let k = 0; k < 3; k++) {
-        image.data[4*i+k] = colors[lo][k] + (c - lo) * (colors[lo+1][k] - colors[lo][k]);
-      }
-      image.data[4*i+3] = 255;
-    }
-    field.putImageData(image, 0, 0);
+    const fraction = 100 * missedFlux / total;
+    const note = figure.querySelector(".plot-note");
+    note.textContent = detected === galaxies.length
+      ? `The survey detects all ${detected} galaxies. Raising the survey limit leaves their combined emission in the map.`
+      : `The survey detects ${detected} of ${galaxies.length} galaxies. The fainter galaxies still supply ${fraction.toFixed(1)}% of the mapped emission.`;
   }
-  let next;
-  slider.addEventListener("input", () => {
-    cancelAnimationFrame(next);
-    next = requestAnimationFrame(draw);
-  });
-  draw();
+
+  const colors = [[16,40,54], [25,76,106], [28,137,150], [115,203,188], [255,209,127], [255,244,195]];
+  function drawMap() {
+    const width = cellsMpc[scale.valueAsNumber];
+    const n = widthMpc / width, pixels = size / n;
+    scale.setAttribute("aria-valuetext", `${width} comoving Mpc, ${n} by ${n} cells`);
+    figure.querySelector("#cell-value").textContent = width + " Mpc";
+    // Sum every source in its cell, independent of the survey threshold.
+    const fluxes = new Float64Array(n * n);
+    for (const { x, y, flux } of galaxies) {
+      fluxes[Math.floor(y / pixels) * n + Math.floor(x / pixels)] += flux;
+    }
+    // Relative brightness. Equal-area cells share the same area factor,
+    // so it cancels when we normalize by the brightest cell at this scale.
+    const peak = Math.max(...fluxes);
+    fluxes.forEach((flux, i) => {
+      const c = Math.sqrt(flux / peak) * (colors.length - 1);
+      const lo = Math.min(Math.floor(c), colors.length - 2);
+      const rgb = colors[lo].map((v, j) => Math.round(v + (c - lo) * (colors[lo+1][j] - v)));
+      field.fillStyle = "rgb(" + rgb.join(",") + ")";
+      field.fillRect((i % n) * pixels, Math.floor(i / n) * pixels, pixels, pixels);
+    });
+  }
+
+  threshold.addEventListener("input", drawSurvey);
+  scale.addEventListener("input", drawMap);
+  drawSurvey();
+  drawMap();
   figure.hidden = false;
 }
 
@@ -246,4 +263,4 @@ function showPowerLimits(figure) {
 }
 
 showPowerLimits(document.getElementById("power-limits"));
-showBeamDemo(document.getElementById("beam-demo"));
+showMappingDemo(document.getElementById("mapping-demo"));
