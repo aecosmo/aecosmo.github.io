@@ -123,19 +123,45 @@ async function loadMetrics() {
 // A failed snapshot request must not hide the selected papers or navigation.
 loadMetrics().catch(error => console.warn("ADS metrics unavailable", error));
 
-// A simulated frequency slice. The survey selects individual sources by
-// flux. The intensity map bins the entire population on a user-chosen scale.
+// Add every source as a normalized circular Gaussian. Mirror the field at
+// its edges so smoothing preserves the total flux even near a boundary.
+function smoothSky(galaxies, size, fwhmPixels) {
+  const sigma = fwhmPixels / Math.sqrt(8 * Math.LN2);
+  const radius = Math.ceil(4 * sigma);
+  const weights = Float64Array.from({ length: 2 * radius + 1 },
+    (_, i) => Math.exp(-0.5 * ((i - radius) / sigma) ** 2));
+  const norm = weights.reduce((sum, w) => sum + w, 0);
+  for (let i = 0; i < weights.length; i++) weights[i] /= norm;
+
+  // Fold the kernel back into the image once per axis.
+  const reflect = Int32Array.from({ length: size + 2 * radius }, (_, i) => {
+    const p = i - radius;
+    if (p < 0) return -p - 1;
+    return p < size ? p : 2 * size - 1 - p;
+  });
+  const brightness = new Float64Array(size * size);
+  for (const { x, y, flux } of galaxies) {
+    for (let j = 0; j < weights.length; j++) {
+      const row = reflect[y + j] * size;
+      const amount = flux * weights[j];
+      for (let i = 0; i < weights.length; i++) {
+        brightness[row + reflect[x + i]] += amount * weights[i];
+      }
+    }
+  }
+  return brightness;
+}
+
+// Both panels use the same simulated frequency slice. Only the galaxy
+// catalogue has a detection threshold.
 function showMappingDemo(figure) {
   const [sky, map] = figure.querySelectorAll("canvas");
   const dots = sky.getContext("2d"), field = map.getContext("2d");
   if (!dots || !field) return;
   const size = map.width;
   const threshold = figure.querySelector("#flux-limit");
-  const scale = figure.querySelector("#cell-size");
+  const scale = figure.querySelector("#smoothing-scale");
   const widthMpc = 120;
-  // Each cell size tiles the simulated field and spans a whole number of pixels.
-  const cellsMpc = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20];
-  scale.max = cellsMpc.length - 1;
   let seed = 4328;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -191,30 +217,33 @@ function showMappingDemo(figure) {
   }
 
   const colors = [[16,40,54], [25,76,106], [28,137,150], [115,203,188], [255,209,127], [255,244,195]];
+  const image = field.createImageData(size, size);
   function drawMap() {
-    const width = cellsMpc[scale.valueAsNumber];
-    const n = widthMpc / width, pixels = size / n;
-    scale.setAttribute("aria-valuetext", `${width} comoving Mpc, ${n} by ${n} cells`);
-    figure.querySelector("#cell-value").textContent = width + " Mpc";
-    // Sum every source in its cell, independent of the survey threshold.
-    const fluxes = new Float64Array(n * n);
-    for (const { x, y, flux } of galaxies) {
-      fluxes[Math.floor(y / pixels) * n + Math.floor(x / pixels)] += flux;
-    }
-    // Relative brightness. Equal-area cells share the same area factor,
-    // so it cancels when we normalize by the brightest cell at this scale.
-    const peak = Math.max(...fluxes);
-    fluxes.forEach((flux, i) => {
-      const c = Math.sqrt(flux / peak) * (colors.length - 1);
+    const fwhm = scale.valueAsNumber;
+    scale.setAttribute("aria-valuetext", `${fwhm} comoving Mpc, Gaussian full width at half maximum`);
+    figure.querySelector("#smoothing-value").textContent = fwhm + " Mpc";
+    const brightness = smoothSky(galaxies, size, fwhm * size / widthMpc);
+    let peak = 0;
+    for (const value of brightness) peak = Math.max(peak, value);
+    // Stretch the colour scale separately for each width to show faint emission.
+    for (let i = 0; i < brightness.length; i++) {
+      const c = Math.sqrt(brightness[i] / peak) * (colors.length - 1);
       const lo = Math.min(Math.floor(c), colors.length - 2);
-      const rgb = colors[lo].map((v, j) => Math.round(v + (c - lo) * (colors[lo+1][j] - v)));
-      field.fillStyle = "rgb(" + rgb.join(",") + ")";
-      field.fillRect((i % n) * pixels, Math.floor(i / n) * pixels, pixels, pixels);
-    });
+      for (let j = 0; j < 3; j++) {
+        const from = colors[lo][j], to = colors[lo + 1][j];
+        image.data[4 * i + j] = from + (c - lo) * (to - from);
+      }
+      image.data[4 * i + 3] = 255;
+    }
+    field.putImageData(image, 0, 0);
   }
 
   threshold.addEventListener("input", drawSurvey);
-  scale.addEventListener("input", drawMap);
+  let frame;
+  scale.addEventListener("input", () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(drawMap);
+  });
   drawSurvey();
   drawMap();
   figure.hidden = false;
