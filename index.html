@@ -8,8 +8,8 @@
   <title>Dr. Khandakar Md Asif Elahi · 21-cm cosmology</title>
   <link rel="preload" href="assets/bitter-500-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/dm-serif-text-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=7"><!-- raise the number whenever styles.css changes -->
-  <script src="site.js?v=1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=8"><!-- raise the number whenever styles.css changes -->
+  <script src="site.js?v=2" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -87,28 +87,83 @@
           <figcaption><span>GLEAM 02H at 147.4 MHz</span><span>Dot size indicates integrated flux density.</span></figcaption>
         </figure>
       </div>
-      <div class="research-notes" id="mwa">
+      <article class="research-lead" id="mwa" aria-labelledby="mwa-heading">
         <figure class="mwa-figure">
           <img src="assets/mwa-outlier.webp" width="980" height="1030" loading="lazy" alt="Crossed antennas on MWA tile 107 beneath the Milky Way in the Australian outback.">
           <figcaption>Tile 107, Murchison Widefield Array · Western Australia</figcaption>
         </figure>
-        <article>
-          <h3>Hydrogen during reionization</h3>
-          <p>At redshift <i>z</i> = 8.2, the first galaxies were ionizing the hydrogen around them. I developed a pipeline to analyse publicly available MWA drift scans. Using a foreground filter I developed, we placed upper limits on the 21-cm power spectrum and bispectrum.</p>
+        <div class="research-copy">
+          <h3 id="mwa-heading">Hydrogen during reionization</h3>
+          <p>At redshift <i>z</i> = 8.2, the first galaxies were ionizing the hydrogen around them. I developed a pipeline to analyse publicly available MWA drift scans.</p>
+          <p>My collaborators and I used a foreground filter I developed to set upper limits on the 21&#8209;cm power spectrum and bispectrum.</p>
           <div class="link-row">
             <a class="text-link" href="https://doi.org/10.1093/mnras/stag801">Power spectrum <span class="arrow" aria-hidden="true"></span></a>
             <a class="text-link" href="https://doi.org/10.3847/1538-4357/ae66f4">Bispectrum <span class="arrow" aria-hidden="true"></span></a>
           </div>
-        </article>
-        <article>
-          <h3>Intensity mapping after reionization</h3>
-          <p>At <i>z</i> = 2.28, the combined radio emission from many galaxies can trace the distribution of neutral hydrogen. I used uGMRT observations to place upper limits on the 21-cm power spectrum, accounting for how the telescope’s response changes across the observing band.</p>
-          <div class="link-row">
-            <a class="text-link" href="https://doi.org/10.1093/mnras/stae740">Wide-band analysis <span class="arrow" aria-hidden="true"></span></a>
-            <a class="text-link" href="https://github.com/aecosmo/TGE">TGE code <span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </article>
+
+      <article id="intensity-mapping" aria-labelledby="mapping-title">
+        <div class="research-lead">
+          <div class="research-copy">
+            <h3 id="mapping-title">Intensity mapping after reionization</h3>
+            <p>How can we trace hydrogen in galaxies too faint to see individually? Intensity mapping measures their combined 21&#8209;cm emission in each patch of sky. Tuning to different frequencies lets us look at different distances.</p>
+            <p>At redshift <i>z</i> = 2.28, the signal reaches us at about 433&nbsp;MHz. My collaborators and I analysed uGMRT data from 394 to 494&nbsp;MHz (<i>z</i> ≈ 1.9–2.6). We modelled how the telescope’s response changes with frequency to set upper limits on the 21&#8209;cm power spectrum.</p>
+            <div class="link-row">
+              <a class="text-link" href="https://doi.org/10.1093/mnras/stae740">Wide-band analysis <span class="arrow" aria-hidden="true"></span></a>
+              <a class="text-link" href="https://github.com/aecosmo/TGE">TGE code <span class="arrow" aria-hidden="true"></span></a>
+            </div>
           </div>
-        </article>
-      </div>
+          <figure class="gmrt-figure">
+            <img src="assets/gmrt-dish.webp" width="750" height="500" loading="lazy" alt="Looking up at the wire mesh reflector and suspended feed of a Giant Metrewave Radio Telescope antenna.">
+            <figcaption>Giant Metrewave Radio Telescope near Pune, India</figcaption>
+          </figure>
+        </div>
+
+        <div class="mapping-plots">
+          <figure id="beam-demo" hidden>
+            <figcaption>
+              <strong>From galaxies to a 21&#8209;cm map</strong>
+              Widen the telescope beam to see how nearby galaxies blend together in this simulated patch of sky.
+            </figcaption>
+            <div class="sky-pair" role="img" aria-label="The same simulated galaxies appear as individual points on the left and as patches of combined 21-cm brightness on the right.">
+              <div>Galaxies<canvas width="480" height="480" aria-hidden="true"></canvas></div>
+              <div>21-cm brightness<canvas width="240" height="240" aria-hidden="true"></canvas></div>
+            </div>
+            <label class="beam-scale">
+              <span>Narrow beam</span>
+              <input type="range" aria-label="Simulated telescope beam width" min="2" max="24" step="1" value="11">
+              <span>Wide beam</span>
+            </label>
+            <p class="plot-note">Gold shows the brightest regions at each beam width.</p>
+          </figure>
+
+          <figure id="power-limits">
+            <figcaption>
+              <strong>How strong is the 21&#8209;cm signal?</strong>
+              The power spectrum measures how much the brightness varies at different scales. Smaller <i>k</i> means larger structures.
+            </figcaption>
+            <div class="limit-chart" aria-hidden="true" hidden></div>
+            <p class="limit-summary">Our tightest 2σ limit was <b>Δ²(<i>k</i>) &lt; (4.68 mK)²</b> at <i>k</i>&nbsp;=&nbsp;0.219&nbsp;Mpc⁻¹.</p>
+            <details>
+              <summary>View all seven upper limits</summary>
+              <table>
+                <caption><a href="https://doi.org/10.1093/mnras/stae740">Elahi et al. (2024), Table&nbsp;1</a>. We used polynomial foreground fitting. The comoving scale is 2π/<i>k</i>.</caption>
+                <thead><tr><th scope="col"><i>k</i> (Mpc⁻¹)</th><th scope="col">2π/<i>k</i> (Mpc)</th><th scope="col">Δ² limit (mK²)</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">0.219</th><td>28.69</td><td>(<span>4.68</span>)²</td></tr>
+                  <tr><th scope="row">0.384</th><td>16.36</td><td>(<span>8.48</span>)²</td></tr>
+                  <tr><th scope="row">0.671</th><td>9.36</td><td>(<span>16.47</span>)²</td></tr>
+                  <tr><th scope="row">1.175</th><td>5.35</td><td>(<span>42.84</span>)²</td></tr>
+                  <tr><th scope="row">2.057</th><td>3.05</td><td>(<span>74.42</span>)²</td></tr>
+                  <tr><th scope="row">3.601</th><td>1.74</td><td>(<span>198.35</span>)²</td></tr>
+                  <tr><th scope="row">6.303</th><td>1.00</td><td>(<span>214.62</span>)²</td></tr>
+                </tbody>
+              </table>
+            </details>
+          </figure>
+        </div>
+      </article>
     </section>
 
     <section class="publication-band" id="publications" aria-labelledby="publications-heading">
@@ -235,11 +290,7 @@
             <p>I have co-supervised nine undergraduate and master’s projects in radio imaging, foreground removal and 21-cm intensity mapping. I also taught computational physics labs as a teaching assistant at IIT Kharagpur and IIT Madras.</p>
           </div>
           <div>
-            <figure class="gmrt-figure">
-              <img src="assets/gmrt-dish.webp" width="750" height="500" loading="lazy" alt="A view up at the mesh reflector and feed support of a Giant Metrewave Radio Telescope dish.">
-              <figcaption>One of the GMRT antennas near Pune, India.</figcaption>
-            </figure>
-            <h3 class="subheading">Observing programmes</h3>
+            <h3>Observing programmes</h3>
             <p>As principal investigator, I was awarded 90 hours on the uGMRT for 21-cm intensity mapping and HERA calibration. I was also a co-investigator on 42 hours of observations with the uGMRT and NenuFAR.</p>
             <h3 class="subheading">Selected honours</h3>
             <ul class="honours">

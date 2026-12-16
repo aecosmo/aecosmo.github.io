@@ -122,3 +122,128 @@ async function loadMetrics() {
 
 // A failed snapshot request must not hide the selected papers or navigation.
 loadMetrics().catch(error => console.warn("ADS metrics unavailable", error));
+
+// A synthetic frequency slice. Both panels use the same galaxy positions
+// and fluxes. The right panel sums their responses to a Gaussian beam.
+function showBeamDemo(figure) {
+  const [sky, map] = figure.querySelectorAll("canvas");
+  const dots = sky.getContext("2d"), field = map.getContext("2d");
+  if (!dots || !field) return;
+  const size = map.width, slider = figure.querySelector("input");
+  let seed = 4328;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const scatter = () => random() + random() + random() - 1.5;
+  // Place galaxies along filaments with a few compact groups and field sources.
+  const nodes = [[.09,.27], [.38,.17], [.58,.42], [.86,.21], [.24,.64], [.54,.84], [.83,.71]];
+  const edges = [[0,1], [1,2], [2,3], [2,4], [4,5], [5,6], [2,6], [0,4]];
+  const galaxies = [];
+  dots.scale(sky.width / size, sky.height / size);
+  for (let i = 0; i < 490; i++) {
+    let x = random(), y = random();
+    if (i < 390) {
+      const [a,b] = edges[Math.floor(random() * edges.length)];
+      const t = i < 135 ? 0 : random();
+      x = nodes[a][0] * (1 - t) + nodes[b][0] * t + .085 * scatter();
+      y = nodes[a][1] * (1 - t) + nodes[b][1] * t + .085 * scatter();
+    }
+    const flux = .12 + random() ** 2;
+    x = Math.floor(x * size);
+    y = Math.floor(y * size);
+    if (x < 0 || x >= size || y < 0 || y >= size) continue;
+    galaxies.push({ x, y, flux });
+    dots.fillStyle = flux > .82 ? "#ffd198" : "#c0eef1";
+    dots.globalAlpha = .4 + .52 * flux;
+    dots.beginPath();
+    dots.arc(x + .5, y + .5, .6 + 1.05 * flux, 0, 2 * Math.PI);
+    dots.fill();
+  }
+  const image = field.createImageData(size, size);
+  const power = new Float32Array(size * size);
+  const colors = [[16,40,54], [25,76,106], [28,137,150], [115,203,188], [255,209,127], [255,244,195]];
+  function draw() {
+    // The slider specifies FWHM as a percentage of this illustrative field.
+    const width = slider.valueAsNumber;
+    slider.setAttribute("aria-valuetext", width + "% of the field width");
+    const sigma = width * size / 100 / Math.sqrt(8 * Math.log(2));
+    const r = Math.ceil(3.5 * sigma);
+    const kernel = Float32Array.from({ length: r + 1 }, (_, i) => Math.exp(-.5 * (i / sigma) ** 2));
+    power.fill(0);
+    let peak = 0;
+    for (const { x, y, flux } of galaxies) {
+      const x1 = Math.max(0, x - r), x2 = Math.min(size - 1, x + r);
+      for (let j = Math.max(0, y - r); j <= Math.min(size - 1, y + r); j++) {
+        const weight = flux * kernel[Math.abs(j - y)];
+        for (let i = x1; i <= x2; i++) {
+          const pos = j * size + i;
+          power[pos] += weight * kernel[Math.abs(i - x)];
+          if (power[pos] > peak) peak = power[pos];
+        }
+      }
+    }
+    // Relative brightness, normalized separately at each resolution.
+    for (let i = 0; i < power.length; i++) {
+      const c = Math.sqrt(power[i] / peak) * (colors.length - 1);
+      const lo = Math.min(Math.floor(c), colors.length - 2);
+      for (let k = 0; k < 3; k++) {
+        image.data[4*i+k] = colors[lo][k] + (c - lo) * (colors[lo+1][k] - colors[lo][k]);
+      }
+      image.data[4*i+3] = 255;
+    }
+    field.putImageData(image, 0, 0);
+  }
+  let next;
+  slider.addEventListener("input", () => {
+    cancelAnimationFrame(next);
+    next = requestAnimationFrame(draw);
+  });
+  draw();
+  figure.hidden = false;
+}
+
+// Table 1 gives each power limit as the square of an amplitude in mK.
+// Plot the squared values on logarithmic axes, with a downward arrow per bin.
+function showPowerLimits(figure) {
+  const box = figure.querySelector(".limit-chart");
+  const limits = Array.from(figure.querySelectorAll("tbody tr"), row => ({
+    k: Number(row.cells[0].textContent), amplitude: Number(row.cells[2].querySelector("span").textContent)
+  }));
+  function draw() {
+    const w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    const left = 45, right = w - 16, top = 35, bottom = h - 46;
+    const x = k => left + (right - left) * Math.log(k / .16) / Math.log(8 / .16);
+    const y = p => top + (bottom - top) * (5 - Math.log10(p)) / 4.5;
+    const svg = svgElement("svg", { viewBox: "0 0 " + w + " " + h, "text-anchor": "middle" });
+    const label = (x, y, value, anchor = "middle") =>
+      svg.append(svgElement("text", { x, y, "text-anchor": anchor }, value));
+    label(left, 20, "Δ²(k)  [mK²]", "start");
+    label(right, 20, "2σ upper limits", "end");
+    for (const [i, tick] of ["10", "10²", "10³", "10⁴", "10⁵"].entries()) {
+      const row = y(10 ** (i + 1));
+      svg.append(svgElement("line", { x1: left, x2: right, y1: row, y2: row, class: "limit-line" }));
+      label(left - 8, row + 4, tick, "end");
+    }
+    svg.append(svgElement("line", { x1: left, x2: right, y1: bottom, y2: bottom, class: "limit-line" }));
+    for (const k of [.2, .5, 1, 2, 5]) label(x(k), bottom + 17, k);
+    label((left + right) / 2, h - 8, "Wavenumber k  [Mpc⁻¹]");
+    const length = Math.min(17, (bottom - top) / 7);
+    for (const { k, amplitude } of limits) {
+      const mark = svgElement("path", {
+        transform: "translate(" + x(k) + " " + y(amplitude ** 2) + ")",
+        d: "M-6 0H6 M0 0V" + length + "l-4 -4m4 4l4 -4", class: "limit-mark"
+      });
+      mark.append(svgElement("title", {}, k + " Mpc⁻¹ · limit (" + amplitude.toFixed(2) + " mK)²"));
+      svg.append(mark);
+    }
+    box.replaceChildren(svg);
+  }
+  box.hidden = false;
+  draw();
+  new ResizeObserver(draw).observe(box);
+}
+
+showPowerLimits(document.getElementById("power-limits"));
+showBeamDemo(document.getElementById("beam-demo"));
