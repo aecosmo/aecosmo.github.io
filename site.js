@@ -15,6 +15,12 @@ document.addEventListener("keydown", event => {
   }
 });
 
+// The menu bar turns solid once the page scrolls.
+const siteBar = document.querySelector(".site-bar");
+function updateBar() { siteBar.classList.toggle("at-top", window.scrollY < 8); }
+updateBar();
+window.addEventListener("scroll", updateBar, { passive: true });
+
 // SVGs are visual companions to the HTML table. Size labels in CSS pixels so
 // the graphs stay legible across phone and desktop widths.
 function svgElement(tag, attrs, text) {
