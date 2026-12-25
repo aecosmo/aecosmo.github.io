@@ -18,7 +18,7 @@
   <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg">
   <link rel="preload" href="assets/bitter-500-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/dm-serif-text-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=11"><!-- raise the number whenever styles.css changes -->
+  <link rel="stylesheet" href="styles.css?v=12"><!-- raise the number whenever styles.css changes -->
   <script src="site.js?v=5" defer></script>
 </head>
 <body id="top">
@@ -30,14 +30,14 @@
     </figure>
     <div class="site-bar">
       <div class="wrap masthead">
-        <a class="wordmark" href="#top" aria-label="Asif Elahi, home">
+        <h1 class="wordmark" id="name"><a href="#top">
           <svg viewBox="0 0 46 44" width="44" height="42" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 10a16 16 0 0 0 26 18L4 10ZM13 30l-4 9h14l-4-8M6 39h20M5 11l21-2 4 18M17 19l9-10"/>
             <circle cx="26" cy="9" r="2.4" fill="currentColor"/>
             <path d="M38 3v10M33 8h10M37 18v5M34.5 20.5h5" stroke="#ffd198"/>
           </svg>
-          Asif Elahi
-        </a>
+          Dr. Khandakar Md Asif Elahi
+        </a></h1>
         <button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" hidden>Menu</button>
         <nav id="main-nav" aria-label="Main navigation">
           <a href="#about">About</a>
@@ -50,9 +50,7 @@
       </div>
     </div>
     <div class="wrap intro-copy">
-      <p class="subject">Observational 21&#8209;cm cosmology</p>
-      <h1 id="name">Dr. Khandakar Md <span>Asif Elahi</span></h1>
-      <p class="affiliation">Postdoctoral Fellow at the <a href="https://www.rri.res.in/people/postdoctoral-fellows/khandakar-md-asif-elahi">Raman Research Institute</a><br>Bengaluru, India</p>
+      <p class="affiliation">Postdoctoral Fellow<br><a href="https://www.rri.res.in/people/postdoctoral-fellows/khandakar-md-asif-elahi">Raman Research Institute</a>, Bengaluru, India</p>
       <div class="intro-links">
         <a class="button" href="#research">Explore research <span class="arrow arrow-down" aria-hidden="true"></span></a>
         <a class="cv-link" href="assets/CV_asif_elahi.pdf" type="application/pdf" download="CV_asif_elahi.pdf">Download CV
@@ -68,9 +66,8 @@
         <img class="portrait" src="assets/asif-elahi.jpg" width="480" height="480" alt="Khandakar Md Asif Elahi">
         <div>
           <h2 id="about-heading">About me</h2>
-          <p class="lead">I’m a cosmologist turned radio astronomer studying how the Universe’s first galaxies changed the hydrogen around them.</p>
-          <p>Neutral hydrogen emits radio waves with a wavelength of 21 centimetres. As the Universe expands, it stretches those waves. By tuning a radio telescope to different frequencies, I can look back at hydrogen at different times in cosmic history.</p>
-          <p>I develop filters to separate the faint 21-cm signal from the much brighter radio emission of our own Galaxy. I use public data from the Murchison Widefield Array (MWA) and observations from the upgraded Giant Metrewave Radio Telescope (uGMRT).</p>
+          <p class="lead">I’m a cosmologist turned radio astronomer. I use hydrogen to trace cosmic history, from the first galaxies to the era after reionization.</p>
+          <p>Neutral hydrogen emits radio waves with a wavelength of 21 centimetres, which stretch as the Universe expands. I develop methods to separate this faint signal from the much brighter radio emission of our own Galaxy, using data from the Murchison Widefield Array (MWA) in Australia and the upgraded Giant Metrewave Radio Telescope (uGMRT) in India.</p>
           <p>I’m a member of the Square Kilometre Array (SKA) <a href="https://www.skao.int/en/science-and-community/science-working-groups">science working groups</a> on the Epoch of Reionization and Cosmology.</p>
           <div class="link-row profiles">
             <a class="text-link" href="https://scholar.google.com/citations?user=DjSdWwoAAAAJ&amp;hl=en">Google Scholar <span class="arrow" aria-hidden="true"></span></a>
@@ -301,27 +298,51 @@
         <div class="background-grid">
           <div>
             <h3>Research appointments</h3>
-            <ol class="appointments">
-              <li><p class="date">October 2026 – present</p><strong>Raman Research Institute</strong><p>Postdoctoral Fellow, Bengaluru</p></li>
-              <li><p class="date">June – September 2026</p><strong>National Institute of Science Education and Research</strong><p>Postdoctoral Fellow, Bhubaneswar</p></li>
-              <li><p class="date">June 2024 – March 2026</p><strong>Indian Institute of Technology Madras</strong><p>Project Scientist, then Postdoctoral Researcher after my PhD defence in April 2025.</p></li>
+            <ol class="timeline">
+              <li><p class="date">October 2026 – present</p><strong>Postdoctoral Fellow</strong><p>Raman Research Institute, Bengaluru</p></li>
+              <li><p class="date">June – September 2026</p><strong>Postdoctoral Fellow</strong><p>National Institute of Science Education and Research, Bhubaneswar</p></li>
+              <li><p class="date">June 2024 – March 2026</p><strong>Postdoctoral Researcher</strong><p>Indian Institute of Technology Madras</p><p class="detail">Project Scientist until my PhD defence in April 2025.</p></li>
             </ol>
-            <h3 class="subheading">Education</h3>
-            <p><strong>PhD in Cosmology, IIT Kharagpur (2018–2025).</strong> I defended my thesis, <i>Towards 21-cm Intensity Mapping using uGMRT</i>, on 16 April 2025. Prof. Somnath Bharadwaj was my supervisor.</p>
-            <p>MSc in Physics, Visva-Bharati University (2017). BSc Honours in Physics, University of Calcutta (2015).</p>
-            <h3 class="subheading">Teaching and mentoring</h3>
-            <p>I have co-supervised nine undergraduate and master’s projects in radio imaging, foreground removal and 21-cm intensity mapping. I also taught computational physics labs as a teaching assistant at IIT Kharagpur and IIT Madras.</p>
+          </div>
+          <div>
+            <h3>Education</h3>
+            <ol class="timeline">
+              <li><p class="date">2018 – 2025</p><strong>PhD in Cosmology</strong><p>Indian Institute of Technology Kharagpur</p><p class="detail">Thesis: <i>Towards 21-cm Intensity Mapping using uGMRT</i>, defended on 16 April 2025. Supervisor: Prof. Somnath Bharadwaj.</p></li>
+              <li><p class="date">2015 – 2017</p><strong>MSc in Physics</strong><p>Visva-Bharati University</p></li>
+              <li><p class="date">2012 – 2015</p><strong>BSc Honours in Physics</strong><p>University of Calcutta</p></li>
+            </ol>
+          </div>
+        </div>
+        <div class="background-notes">
+          <div>
+            <h3>Selected honours</h3>
+            <ul>
+              <li><strong>Seal of Excellence</strong>, Marie Skłodowska-Curie Actions, 92%, February 2026.</li>
+              <li><strong>All India Rank 16</strong>, CSIR–UGC National Eligibility Test, Junior Research Fellowship, 2018.</li>
+            </ul>
           </div>
           <div>
             <h3>Observing programmes</h3>
-            <p>As principal investigator, I was awarded 90 hours on the uGMRT for 21-cm intensity mapping and HERA calibration. I was also a co-investigator on 42 hours of observations with the uGMRT and NenuFAR.</p>
-            <h3 class="subheading">Selected honours</h3>
-            <ul class="honours">
-              <li>Marie Skłodowska-Curie Actions Seal of Excellence, 92%, February 2026.</li>
-              <li>CSIR–UGC National Eligibility Test, Junior Research Fellowship, All India Rank 16, 2018.</li>
+            <ul>
+              <li><strong>90 hours as principal investigator</strong> on the uGMRT, for 21-cm intensity mapping and HERA calibration.</li>
+              <li><strong>42 hours as co-investigator</strong> on the uGMRT and NenuFAR.</li>
             </ul>
-            <h3 class="subheading">Methods and tools</h3>
-            <p>I work in Python and C, using CASA and WSClean for radio imaging, PyBDSF for source finding, and Astropy and <code>george</code> for analysis and Gaussian-process modelling.</p>
+          </div>
+          <div>
+            <h3>Teaching and mentoring</h3>
+            <ul>
+              <li><strong>Nine student projects co&#8209;supervised</strong>, undergraduate and master’s, in radio imaging, foreground removal and 21-cm intensity mapping.</li>
+              <li><strong>Computational physics labs</strong> as a teaching assistant at IIT Kharagpur and IIT Madras.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Methods and tools</h3>
+            <ul>
+              <li><strong>Programming:</strong> Python and C.</li>
+              <li><strong>Radio imaging:</strong> CASA and WSClean.</li>
+              <li><strong>Source finding:</strong> PyBDSF.</li>
+              <li><strong>Analysis and Gaussian-process modelling:</strong> Astropy and <code>george</code>.</li>
+            </ul>
           </div>
         </div>
       </div>
