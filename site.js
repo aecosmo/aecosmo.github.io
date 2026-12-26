@@ -244,6 +244,17 @@ function showMappingDemo(figure) {
     field.putImageData(image, 0, 0);
   }
 
+  // Count the first adjustment of each control per page, without recording its value.
+  for (const control of [threshold, scale]) {
+    control.addEventListener("input", () => {
+      window.goatcounter?.count?.({
+        event: true,
+        path: `map-${control.id}`,
+        title: `Intensity map · ${control.labels[0].textContent}`
+      });
+    }, { once: true });
+  }
+
   threshold.addEventListener("input", drawSurvey);
   let frame;
   scale.addEventListener("input", () => {
